@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* === Theme === */
+@theme {
+  --font-sans: 'Sarabun', system-ui, sans-serif;
+  --color-chili: #c2410c;
+  --color-papaya: #4d7c0f;
+  --color-cream: #fff7ed;
+}
+
+/* === Base === */
+body { background: var(--color-cream); color: #1c1917; -webkit-text-size-adjust: 100%; }
+
+/* === Components === */
+@layer components {
+  .btn { @apply inline-flex min-h-11 touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 font-semibold active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-main { @apply border-chili bg-chili text-white; }
+  .btn-ok { @apply border-papaya bg-papaya text-white; }
+  .btn-bad { @apply border-red-700 bg-white text-red-700; }
+  .btn-on { @apply border-chili bg-orange-100 text-chili; }
+  .card { @apply rounded-2xl border border-orange-100 bg-white p-4 shadow-sm; }
+  .input { @apply min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-base; }
+  .label { @apply block space-y-1 text-sm font-semibold text-stone-600; }
+}
+
+/* === Print (ใบเสร็จ / ป้าย QR): เหลือเฉพาะ .print-area ไม่มีหน้าว่าง === */
+@media print {
+  body { background: #fff !important; }
+  body:has(.print-area) *:not(:has(.print-area), .print-area, .print-area *) { display: none !important; }
+  body:has(.print-area) *:has(.print-area) {
+    display: block !important; position: static !important; overflow: visible !important;
+    width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+  }
+  .no-print { display: none !important; }
+}
