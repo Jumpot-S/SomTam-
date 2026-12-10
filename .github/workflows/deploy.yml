@@ -11,11 +11,8 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,5 +28,14 @@ jobs:
           VITE_SHOP_NAME: ${{ vars.VITE_SHOP_NAME }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+
+  # แยก job: deploy ใน job เดียวกับ upload บางครั้งหา artifact ไม่เจอ (actions/deploy-pages#451)
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
