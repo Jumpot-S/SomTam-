@@ -24,6 +24,12 @@ const MAP: Record<string, string> = {
   DUPLICATE: 'ข้อมูลซ้ำกับที่มีอยู่แล้ว',
   'Invalid login credentials': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
   'permission denied': 'ฐานข้อมูลยังไม่ได้ให้สิทธิ์ ให้รัน supabase/migrations/003_grants.sql',
+  USERNAME_TAKEN: 'ชื่อผู้ใช้นี้มีแล้ว',
+  BAD_USERNAME: 'ชื่อผู้ใช้ต้องเป็น a-z 0-9 . _ - ยาว 3-30 ตัว',
+  WEAK_PASSWORD: 'รหัสผ่านต้องยาว 6 ตัวขึ้นไป',
+  CANNOT_DELETE_SELF: 'ลบบัญชีตัวเองไม่ได้',
+  BAD_INPUT: 'กรอกข้อมูลไม่ครบ',
+  FUNCTION_MISSING: 'เรียกฟังก์ชัน staff-admin ไม่ได้ ตรวจสอบว่าติดตั้งใน Supabase แล้ว (ดู README)',
   'Failed to fetch': 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',
 };
 export function thaiError(e: unknown): string {

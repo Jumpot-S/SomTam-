@@ -34,8 +34,20 @@ export async function setItemGroups(itemId: number, groupIds: number[]) {
 
 export interface Staff { user_id: string; display_name: string; role: Role; active: boolean }
 export const getStaff = () => q<Staff[]>(supabase.from('staff_profiles').select('*').order('created_at'));
-export const addStaff = (email: string, name: string, role: Role) =>
-  q(supabase.rpc('add_staff_by_email', { p_email: email, p_name: name, p_role: role }));
+async function staffAdmin<T = { ok: true }>(body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('staff-admin', { body });
+  if (!error) return data as T;
+  const res = (error as { context?: unknown }).context;
+  // เรียกไม่ถึง หรือ 404 ที่ไม่ใช่คำตอบของฟังก์ชันเรา = ยังไม่ได้ติดตั้งฟังก์ชัน
+  const reason = res instanceof Response ? (await res.json().catch(() => ({}))).error : undefined;
+  if (!reason && (!(res instanceof Response) || res.status === 404)) throw new Error('FUNCTION_MISSING');
+  throw new Error(reason ?? error.message);
+}
+export const getLogins = () => staffAdmin<{ logins: Record<string, string> }>({ action: 'list' }).then((r) => r.logins);
+export const addStaff = (username: string, password: string, name: string, role: Role) =>
+  staffAdmin({ action: 'create', username, password, name, role });
+export const setStaffPassword = (user_id: string, password: string) => staffAdmin({ action: 'password', user_id, password });
+export const deleteStaff = (user_id: string) => staffAdmin({ action: 'delete', user_id });
 export const updateStaff = (id: string, patch: Partial<Staff>) => q(supabase.from('staff_profiles').update(patch).eq('user_id', id));
 
 /** ย่อรูปให้ไม่เกิน ~150KB แล้วอัปโหลดเข้า bucket "menu" */

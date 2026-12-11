@@ -27,6 +27,11 @@
 
 > ห้ามใส่ `service_role` key ในเว็บหรือใน repo
 
+### ฟังก์ชันจัดการพนักงาน (ติดตั้งครั้งเดียว)
+Supabase → Edge Functions → **Deploy a new function → Via Editor** → ตั้งชื่อ `staff-admin` → วางโค้ดจาก `supabase/functions/staff-admin/index.ts` → **Deploy function**
+
+หลังจากนั้นเจ้าของร้านสร้างชื่อผู้ใช้/รหัสผ่านพนักงานในแอปได้เลย ถ้าเรียกแล้วได้ 401 `Invalid JWT` ให้ปิด **Verify JWT with legacy secret** ของฟังก์ชันนี้ (โค้ดตรวจสิทธิ์เจ้าของร้านเองอยู่แล้ว)
+
 ## 2. Deploy บน GitHub Pages
 1. repo → Settings → Secrets and variables → Actions → แท็บ **Variables**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, (ไม่บังคับ) `VITE_SHOP_NAME`
 2. Settings → Pages → Source: **GitHub Actions**
@@ -47,7 +52,7 @@
 ## 4. เริ่มใช้งาน
 - ตั้งค่า: ชื่อร้าน พร้อมเพย์ VAT ค่าบริการ
 - โต๊ะ/QR → พิมพ์ QR (A4, 6 ใบ/หน้า)
-- พนักงาน: สร้างบัญชีใน Supabase ก่อน แล้วเพิ่มอีเมลในแอป
+- พนักงาน: ตั้งชื่อผู้ใช้และรหัสผ่านในหน้า “พนักงาน” (ต้องติดตั้งฟังก์ชัน `staff-admin` ก่อน)
 - ทดสอบสั่ง → รับ → ครัว → คิดเงิน → ดูยอด ก่อนติด QR จริง
 
 ## ข้อมูลรายเดือน

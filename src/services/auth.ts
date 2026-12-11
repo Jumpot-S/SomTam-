@@ -4,7 +4,11 @@ import { thaiError } from '../lib/errors';
 import type { Role } from '../types';
 
 export interface Me { name: string; role: Role }
-export async function signIn(email: string, password: string) {
+/** พนักงานใช้ชื่อผู้ใช้ — Supabase ต้องการอีเมล จึงเติมโดเมนภายในให้ (ไม่มีการส่งเมล) */
+export const STAFF_DOMAIN = '@staff.local';
+export async function signIn(login: string, password: string) {
+  const id = login.trim().toLowerCase();
+  const email = id.includes('@') ? id : id + STAFF_DOMAIN;
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
 }
