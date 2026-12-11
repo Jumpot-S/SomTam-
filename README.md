@@ -15,7 +15,8 @@
 3. SQL Editor รันทีละไฟล์ตามลำดับ
    1. `supabase/schema.sql`
    2. `supabase/migrations/002_app_support.sql`
-   3. `supabase/seed.sql` (เมนูตัวอย่าง + โต๊ะ 1–10, ข้ามได้)
+   3. `supabase/migrations/003_grants.sql` (สิทธิ์ตาราง — ไม่รันจะล็อกอินไม่ได้)
+   4. `supabase/seed.sql` (เมนูตัวอย่าง + โต๊ะ 1–10, ข้ามได้)
 4. Authentication → Users → **Add user** (ติ๊ก Auto Confirm) แล้วรันโดยแก้อีเมล:
    ```sql
    insert into public.staff_profiles (user_id, display_name, role)

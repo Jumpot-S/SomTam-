@@ -23,6 +23,7 @@ const MAP: Record<string, string> = {
   OWNER_ONLY: 'รายการที่เสิร์ฟแล้ว ให้เจ้าของร้านยกเลิก',
   DUPLICATE: 'ข้อมูลซ้ำกับที่มีอยู่แล้ว',
   'Invalid login credentials': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+  'permission denied': 'ฐานข้อมูลยังไม่ได้ให้สิทธิ์ ให้รัน supabase/migrations/003_grants.sql',
   'Failed to fetch': 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',
 };
 export function thaiError(e: unknown): string {

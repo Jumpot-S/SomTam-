@@ -9,7 +9,7 @@ export default function Login() {
   const [busy, run] = useAction();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  if (me && typeof me === 'object') return <Navigate to={me.role === 'kitchen' ? '/kitchen' : '/pos'} replace />;
+  if (me && typeof me === 'object' && 'role' in me) return <Navigate to={me.role === 'kitchen' ? '/kitchen' : '/pos'} replace />;
   const submit = (e: FormEvent) => { e.preventDefault(); run(() => signIn(email, password)); };
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-5">
@@ -20,7 +20,7 @@ export default function Login() {
           บัญชีนี้ยังไม่มีสิทธิ์ใช้งาน <button className="btn mt-2" onClick={() => signOut()}>ออกจากระบบ</button>
         </div>
       )}
-      {me === 'error' && <p className="card text-center text-red-700">เชื่อมต่อฐานข้อมูลไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช</p>}
+      {me && typeof me === 'object' && 'error' in me && <p className="card text-center text-red-700">{me.error}</p>}
       <form onSubmit={submit} className="space-y-3">
         <input className="input" type="email" required autoComplete="username" placeholder="อีเมล" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="input" type="password" required autoComplete="current-password" placeholder="รหัสผ่าน" value={password} onChange={(e) => setPassword(e.target.value)} />

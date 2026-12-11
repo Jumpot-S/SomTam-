@@ -20,7 +20,7 @@ export default function StaffLayout() {
   const me = useMe();
   const { pathname } = useLocation();
   if (me === undefined) return <p className="p-10 text-center">กำลังโหลด…</p>;
-  if (me === null || me === 'denied' || me === 'error') return <Navigate to="/login" replace />;
+  if (me === null || me === 'denied' || 'error' in me) return <Navigate to="/login" replace />;
   const allowed = NAV.filter((n) => n[2].includes(me.role));
   if (!allowed.some((n) => n[0] === pathname)) return <Navigate to={allowed[0][0]} replace />;
   return (
