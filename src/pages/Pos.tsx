@@ -10,6 +10,7 @@ import type { Me } from '../services/auth';
 import { fetchMenu } from '../services/menu';
 import * as pos from '../services/pos';
 import type { CartLine, DiningTable, OrderItem, Session } from '../types';
+import { confirmDialog, promptDialog } from '../components/Dialog';
 
 type Target = { table: DiningTable | null; session: Session | null };
 
@@ -118,7 +119,7 @@ export default function Pos() {
               {session && <button className="btn btn-main" onClick={() => setPaying(session)}>คิดเงิน (F12)</button>}
               {session && sessionLines(session).lines.length === 0 && (
                 <button className="btn btn-bad col-span-2" disabled={busy}
-                  onClick={() => confirm('ปิดโต๊ะนี้โดยไม่คิดเงิน?') && act(async () => { await pos.cancelSession(session.id); setSel(null); })}>
+                  onClick={async () => (await confirmDialog({ title: 'ปิดโต๊ะ', message: 'ปิดโต๊ะนี้โดยไม่คิดเงิน?', okText: 'ปิดโต๊ะ', danger: true })) && act(async () => { await pos.cancelSession(session.id); setSel(null); })}>
                   ปิดโต๊ะ (ไม่มีรายการ)
                 </button>
               )}
@@ -137,9 +138,10 @@ export default function Pos() {
 function SessionDetail({ session, owner, busy, act }: {
   session: Session; owner: boolean; busy: boolean; act: (fn: () => Promise<unknown>, ok?: string) => void;
 }) {
-  const ask = (title: string) => prompt(title)?.trim();
-  const cancel = (i: OrderItem) => {
-    const why = ask(`เหตุผลที่ยกเลิก ${i.name_snapshot}`);
+  const ask = (title: string, message: string) => promptDialog({ title, message, danger: true,
+    input: { placeholder: 'เหตุผล', choices: ['ของหมด', 'สั่งผิด', 'ลูกค้าเปลี่ยนใจ'] } });
+  const cancel = async (i: OrderItem) => {
+    const why = await ask('ยกเลิกรายการ', `${i.qty} × ${i.name_snapshot}`);
     if (why) act(() => pos.cancelItem(i.id, [i.note, `ยกเลิก: ${why}`].filter(Boolean).join(' | ')));
   };
   return (
@@ -168,7 +170,7 @@ function SessionDetail({ session, owner, busy, act }: {
           {o.status === 'pending' && (
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button className="btn btn-ok" disabled={busy} onClick={() => act(() => pos.setOrderStatus(o.id, 'accepted'), 'ส่งเข้าครัวแล้ว')}>รับ</button>
-              <button className="btn btn-bad" disabled={busy} onClick={() => { const why = ask('เหตุผลที่ปฏิเสธ'); if (why) act(() => pos.rejectOrder(o, why)); }}>ปฏิเสธ</button>
+              <button className="btn btn-bad" disabled={busy} onClick={async () => { const why = await ask('ปฏิเสธออเดอร์', `ออเดอร์ #${o.order_no}`); if (why) act(() => pos.rejectOrder(o, why)); }}>ปฏิเสธ</button>
             </div>
           )}
         </div>

@@ -5,6 +5,7 @@ import { thaiError } from '../../lib/errors';
 import { supabase } from '../../lib/supabase';
 import { addStaff, deleteStaff, getLogins, getStaff, setStaffPassword, updateStaff, type Staff } from '../../services/owner';
 import type { Role } from '../../types';
+import { confirmDialog, promptDialog } from '../../components/Dialog';
 
 const ROLES: [Role, string][] = [['owner', 'เจ้าของ'], ['cashier', 'แคชเชียร์'], ['kitchen', 'ครัว']];
 const EMPTY = { username: '', password: '', name: '', role: 'cashier' as Role };
@@ -23,12 +24,13 @@ export default function StaffPage() {
     run(async () => { await addStaff(form.username, form.password, form.name, form.role); setForm(EMPTY); await done(); }, 'เพิ่มพนักงานแล้ว');
   };
   const patch = (s: Staff, p: Partial<Staff>) => run(async () => { await updateStaff(s.user_id, p); await done(); }, 'บันทึกแล้ว');
-  const newPassword = (s: Staff) => {
-    const pw = prompt(`รหัสผ่านใหม่ของ ${s.display_name} (6 ตัวขึ้นไป)`);
+  const newPassword = async (s: Staff) => {
+    const pw = await promptDialog({ title: 'ตั้งรหัสผ่านใหม่', message: `ของ ${s.display_name}`, okText: 'บันทึก',
+      input: { password: true, minLength: 6, placeholder: '6 ตัวขึ้นไป' } });
     if (pw) run(() => setStaffPassword(s.user_id, pw), 'ตั้งรหัสใหม่แล้ว');
   };
-  const del = (s: Staff) =>
-    confirm(`ลบบัญชี ${s.display_name} ถาวร?`) && run(async () => { await deleteStaff(s.user_id); await done(); }, 'ลบแล้ว');
+  const del = async (s: Staff) =>
+    (await confirmDialog({ title: 'ลบบัญชีพนักงาน', message: `${s.display_name} จะเข้าสู่ระบบไม่ได้อีก`, okText: 'ลบบัญชี', danger: true })) && run(async () => { await deleteStaff(s.user_id); await done(); }, 'ลบแล้ว');
 
   return (
     <div className="space-y-3">

@@ -23,6 +23,12 @@ body { background: var(--color-cream); color: #1c1917; -webkit-text-size-adjust:
   .label { @apply block space-y-1 text-sm font-semibold text-stone-600; }
 }
 
+/* === Dialog === */
+.dialog::backdrop { background: rgb(28 25 23 / 0.55); backdrop-filter: blur(3px); }
+.dialog[open] { animation: pop .18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+
 /* === Print (ใบเสร็จ / ป้าย QR): เหลือเฉพาะ .print-area ไม่มีหน้าว่าง === */
 @media print {
   body { background: #fff !important; }

@@ -5,6 +5,7 @@ import { money } from '../../lib/format';
 import { fetchMenu } from '../../services/menu';
 import { insert, remove, save, setItemGroups, uploadImage } from '../../services/owner';
 import type { Menu, MenuItem } from '../../types';
+import { confirmDialog } from '../../components/Dialog';
 
 type Field = [key: string, label: string, type: 'text' | 'number' | 'checkbox'];
 type Row = Record<string, any>;
@@ -91,7 +92,7 @@ function EditDialog({ edit, onClose, onSaved }: { edit: Edit; onClose: () => voi
   const [row, setRow] = useState<Row>(edit.row);
   const [busy, run] = useAction();
   const submit = (e: FormEvent) => { e.preventDefault(); run(async () => { await save(edit.table, row); onSaved(); }, 'บันทึกแล้ว'); };
-  const del = () => confirm(`ลบ ${row.name}?`) && run(async () => { await remove(edit.table, row.id); onSaved(); }, 'ลบแล้ว');
+  const del = async () => (await confirmDialog({ title: `ลบ ${row.name}`, message: 'ลบแล้วกู้คืนไม่ได้', okText: 'ลบ', danger: true })) && run(async () => { await remove(edit.table, row.id); onSaved(); }, 'ลบแล้ว');
   return (
     <Modal title={edit.title} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">

@@ -3,6 +3,7 @@ import { State, useAction } from '../../components/ui';
 import { exportMonth } from '../../lib/export';
 import { dateTh, dateTime, money, shift, today } from '../../lib/format';
 import { closeMonth, getMonthly, getPurgeLog } from '../../services/owner';
+import { confirmDialog, promptDialog } from '../../components/Dialog';
 
 const month = (m: string) => dateTh(m, { month: 'long', year: 'numeric' });
 
@@ -12,9 +13,9 @@ export default function History() {
   const log = useQuery({ queryKey: ['purge'], queryFn: getPurgeLog });
   const [busy, run] = useAction();
   const prev = shift(today(), 'month', -1);
-  const close = () => {
-    if (!confirm(`ปิดยอดเดือน ${month(prev)} ตอนนี้? รายละเอียดบิลของเดือนนั้นจะถูกลบถาวร`)) return;
-    if (prompt('พิมพ์คำว่า "ลบ" เพื่อยืนยันอีกครั้ง') !== 'ลบ') return;
+  const close = async () => {
+    if (!(await confirmDialog({ title: `ปิดยอด ${month(prev)}`, message: 'รายละเอียดบิลของเดือนนั้นจะถูกลบถาวร', okText: 'ต่อไป', danger: true }))) return;
+    if (!(await promptDialog({ title: 'ยืนยันอีกครั้ง', message: 'พิมพ์คำว่า “ลบ”', okText: 'ปิดยอด', danger: true, input: { mustEqual: 'ลบ' } }))) return;
     run(async () => { await closeMonth(prev); await qc.invalidateQueries(); }, 'ปิดยอดแล้ว');
   };
   return (

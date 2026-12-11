@@ -7,6 +7,7 @@ import { dateTime, money, today } from '../lib/format';
 import type { Me } from '../services/auth';
 import * as pos from '../services/pos';
 import type { Bill } from '../types';
+import { promptDialog } from '../components/Dialog';
 
 export default function Bills() {
   const me = useOutletContext<Me>();
@@ -18,8 +19,9 @@ export default function Bills() {
   const settings = useQuery({ queryKey: ['settings'], queryFn: pos.getSettings });
   const [busy, run] = useAction();
   const rows = bills.data?.filter((b) => `${b.bill_no} ${b.table_name} ${b.total}`.toLowerCase().includes(text.toLowerCase()));
-  const voidIt = (b: Bill) => {
-    const why = prompt(`เหตุผลที่ยกเลิกบิล ${b.bill_no}`)?.trim();
+  const voidIt = async (b: Bill) => {
+    const why = await promptDialog({ title: 'ยกเลิกบิล', message: `${b.bill_no} · ${money(b.total)} บาท`, danger: true, okText: 'ยกเลิกบิล',
+      input: { placeholder: 'เหตุผล', choices: ['คิดเงินผิด', 'ลูกค้าเปลี่ยนใจ', 'กดซ้ำ'] } });
     if (why) run(async () => { await pos.voidBill(b.id, why); setOpen(null); await qc.invalidateQueries(); }, 'ยกเลิกบิลแล้ว');
   };
   return (

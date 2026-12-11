@@ -5,6 +5,7 @@ import { Toasts } from './components/ui';
 import { useOnline } from './lib/hooks';
 import { configured } from './lib/supabase';
 import Setup from './pages/Setup';
+import { DialogHost } from './components/Dialog';
 
 // แยก chunk: หน้าลูกค้าไม่ต้องโหลดโค้ดฝั่งพนักงาน
 const Customer = lazy(() => import('./pages/Customer'));
@@ -32,6 +33,7 @@ export default function App() {
         </div>
       )}
       <Toasts />
+      <DialogHost />
       {!configured ? <Setup /> : (
         <HashRouter>
           <Suspense fallback={<p className="p-10 text-center text-stone-500">กำลังโหลด…</p>}>

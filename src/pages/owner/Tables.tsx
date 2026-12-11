@@ -5,6 +5,7 @@ import { State, useAction } from '../../components/ui';
 import { remove, save } from '../../services/owner';
 import { getSettings, getTables } from '../../services/pos';
 import type { DiningTable } from '../../types';
+import { confirmDialog, promptDialog } from '../../components/Dialog';
 
 const orderUrl = (t: DiningTable) => `${window.location.origin}${import.meta.env.BASE_URL}#/t/${t.qr_token}`;
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -57,11 +58,11 @@ export default function Tables() {
               <b className="text-xl">{t.name}</b>{!t.active && ' (ปิดใช้งาน)'}
               <Qr text={orderUrl(t)} size={140} label={`QR ${t.name}`} />
               <div className="grid grid-cols-2 gap-2">
-                <button className="btn" onClick={() => { const n = prompt('ชื่อโต๊ะ', t.name)?.trim(); if (n) mutate(() => save('dining_tables', { id: t.id, name: n })); }}>แก้ชื่อ</button>
+                <button className="btn" onClick={async () => { const n = await promptDialog({ title: 'แก้ชื่อโต๊ะ', input: { value: t.name } }); if (n) mutate(() => save('dining_tables', { id: t.id, name: n })); }}>แก้ชื่อ</button>
                 <button className="btn" onClick={() => mutate(() => save('dining_tables', { id: t.id, active: !t.active }))}>{t.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}</button>
-                <button className="btn" onClick={() => confirm('QR เดิมจะใช้ไม่ได้ทันที เปลี่ยนใหม่?') && mutate(() => save('dining_tables', { id: t.id, qr_token: newToken() }))}>เปลี่ยน QR ใหม่</button>
+                <button className="btn" onClick={async () => (await confirmDialog({ title: `เปลี่ยน QR ${t.name}`, message: 'QR เดิมจะใช้ไม่ได้ทันที', okText: 'เปลี่ยน QR', danger: true })) && mutate(() => save('dining_tables', { id: t.id, qr_token: newToken() }))}>เปลี่ยน QR ใหม่</button>
                 <a className="btn" href={orderUrl(t)} target="_blank" rel="noreferrer">ลองสั่ง</a>
-                <button className="btn btn-bad col-span-2" onClick={() => confirm(`ลบ ${t.name}?`) && mutate(() => remove('dining_tables', t.id))}>ลบ</button>
+                <button className="btn btn-bad col-span-2" onClick={async () => (await confirmDialog({ title: `ลบ ${t.name}`, message: 'ลบแล้วกู้คืนไม่ได้', okText: 'ลบ', danger: true })) && mutate(() => remove('dining_tables', t.id))}>ลบ</button>
               </div>
             </div>
           ))}
